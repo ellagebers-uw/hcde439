@@ -101,8 +101,269 @@
         </p>
 
         <h3>Code</h3>
+        <pre>
+          <code>
+            // add RTClib.h library
+            #include "RTClib.h"
+
+            // create RTC
+            RTC_DS1307 rtc;
+
+            // set display segment pins to D2-D9
+            // D2-D8 = segments a-g, D9 = decimal point
+            const uint8_t segmentPins[8] = {2, 3, 4, 5, 6, 7, 8, 9};
+
+            // set capacitive soil sensor pin to A0
+            const uint8_t soilPin = A0;
+
+            // set yellow LED to pin D10
+            const uint8_t ledPin = 10;
+
+            // readings above this value mean the plant is considered dry
+            const int dryThreshold = 500;
+
+            // readings below this value mean the plant is considered wet
+            // (readings between 400 and 500 leave the state unchanged. This hysteresis
+            // keeps the LED from flickering when the reading hovers near one threshold)
+            const int wetThreshold = 400;
+
+            // variable to store the timestamp when the plant was last watered
+            uint32_t lastWatered = 0;
+
+            // variable to determine if there is currently a timestamp for when the plant was last watered
+            bool hasTimestamp = false;
+
+            // variable to store if the plant was previously dry
+            bool wasDry = false;
+
+            // variable to store if the plant is currently dry
+            bool isDry = true;
+
+            // marker value stored at NVRAM address 0 to signal that a valid
+            // lastWatered timestamp has been saved (RTC memory is random until written)
+            const uint8_t MAGIC = 0xA5;
+
+            // number display patterns for the single-digit seven-segment display
+            // (assumes a common-cathode display, where HIGH turns a segment on)
+            // each row is segments a-g
+            const byte digitPatterns[10][7] = {
+              {1, 1, 1, 1, 1, 1, 0}, // 0
+              {0, 1, 1, 0, 0, 0, 0}, // 1
+              {1, 1, 0, 1, 1, 0, 1}, // 2
+              {1, 1, 1, 1, 0, 0, 1}, // 3
+              {0, 1, 1, 0, 0, 1, 1}, // 4
+              {1, 0, 1, 1, 0, 1, 1}, // 5
+              {1, 0, 1, 1, 1, 1, 1}, // 6
+              {1, 1, 1, 0, 0, 0, 0}, // 7
+              {1, 1, 1, 1, 1, 1, 1}, // 8
+              {1, 1, 1, 1, 0, 1, 1}  // 9
+            };
+
+            void setup () {
+
+              // begin Serial
+              Serial.begin(9600);
+
+              // for all display segment pins
+              for (uint8_t i = 0; i < 8; i++){
+                // set each display segment pin to output
+                pinMode(segmentPins[i], OUTPUT);
+              }
+
+              // set the LED to an output
+              pinMode(ledPin, OUTPUT);
+
+              // write the LED to off
+              digitalWrite(ledPin, LOW);
+
+              // check if rtc exists
+              if (! rtc.begin()) {
+                // if rtc does not exist, write message to Serial
+                Serial.println("RTC not found");
+                // wait for the error message to finish transmitting
+                Serial.flush();
+                // halt the program forever, since it can't run without the RTC
+                while (1) delay(10);
+              }
+
+              // if rtc is not currently running
+              if (! rtc.isrunning()) {
+                // set date and time to when code was compiled
+                rtc.adjust(DateTime(F(__DATE__), F(__TIME__)));
+              }
+
+              // set variable now to the current time
+              uint32_t now = rtc.now().unixtime();
+
+              // print now to the serial
+              Serial.println(now);
+
+              // restore the last-watered timestamp from the RTC's NVRAM (if one exists)
+              // so the day count survives power loss and resets
+              loadNVRAM();
+
+              // read the current soil moisture
+              int currSoil = readSoil();
+
+              // determine if the soil is dry
+              isDry = currSoil > dryThreshold;
+
+              // set wasDry variable to what the soil is currently reading as
+              wasDry = isDry;
+
+              // if the plant is dry
+              if (isDry){
+                // turn on the LED
+                digitalWrite(ledPin, HIGH);
+              // if the plant is not dry and does not have a timestamp
+              } else if(!hasTimestamp){
+                // set lastWatered to the current time
+                lastWatered = now;
+                // save the last time the plant was watered to the RTC's NVRAM
+                saveNVRAM(lastWatered);
+              }
+            }
+
+            void loop () {
+
+              // set now to the current time
+              uint32_t now = rtc.now().unixtime();
+              // get the current soil moisture reading
+              int currReading = readSoil();
+              // if the current reading is above the dry threshold
+              if(currReading > dryThreshold){
+                // the plant is dry
+                isDry = true;
+              // if the current reading is below the wet threshold
+              } else if (currReading < wetThreshold){
+                // the plant is not dry
+                isDry = false;
+              }
+              // print the current soil reading to the serial monitor
+              Serial.println(currReading);
+
+              // if the plant was dry and is now wet
+              if (wasDry && !isDry){
+                // lastWatered is the current time
+                lastWatered = now;
+                // print the current time
+                Serial.println(now);
+                // save lastWatered to the RTC's NVRAM
+                saveNVRAM(lastWatered);
+              }
+
+              // set wasDry variable to what the soil is currently reading as
+              wasDry = isDry;
+
+              // if the soil is dry
+              if (isDry){
+                // turn on the LED
+                digitalWrite(ledPin, HIGH);
+              // if the soil is not dry
+              } else {
+                // turn off the LED
+                digitalWrite(ledPin, LOW);
+              }
+
+              // if there is no timestamp saved for the last time the plant was watered
+              if(!hasTimestamp){
+                // display a dash
+                showDash();
+              // if there is a timestamp saved for the last time the plant was watered
+              } else {
+                // if the current time is earlier than the saved watering time (clock reset or bad data)
+                if(now < lastWatered){
+                  // clamp lastWatered to now so the day count can't underflow
+                  lastWatered = now;
+                }
+                // calculate the days since the plant was last watered
+                // FOR TESTING: change 86400UL to 60 to count minutes instead of days
+                uint32_t days = (now - lastWatered) / 86400UL;
+                // display the days since the plant was last watered
+                showDigit(days);
+              }
+              // about 3 seconds between cycles (plus ~100 ms spent averaging readings in readSoil)
+              delay(3000);
+            }
+
+            // function to read the soil moisture level with data smoothing
+            int readSoil(){
+              // variable to store the sum of readings
+              int sum = 0;
+              // take 20 readings
+              for (int i = 0; i < 20; i++){
+                // add each reading to the running sum
+                sum += analogRead(soilPin);
+                // wait 5 ms between samples
+                delay(5);
+              }
+              // return the average of the 20 readings
+              return sum / 20;
+            }
+
+            // function to save the lastWatered time to the RTC's battery-backed NVRAM
+            void saveNVRAM(uint32_t ts) {
+              // create an array to hold byte data
+              uint8_t buf[4];
+              // copy the 4 bytes of ts into buf
+              memcpy(buf, &ts, 4);
+              // address 1-4: the timestamp
+              rtc.writenvram(1, buf, 4);
+              // address 0: "valid" marker, written last
+              rtc.writenvram(0, MAGIC);
+              // set hasTimestamp to true
+              hasTimestamp = true;
+              // print to serial that a timestamp has been saved
+              Serial.println("NEW TIME SAVED");
+            }
+
+            // function to load the lastWatered time from the RTC's NVRAM
+            void loadNVRAM() {
+              // check for the marker byte; if it's present, a valid timestamp was saved
+              if (rtc.readnvram(0) == MAGIC) {
+                // create an array to hold byte data
+                uint8_t buf[4];
+                // read 4 bytes starting at address 1
+                rtc.readnvram(buf, 4, 1);
+                // copy the 4 bytes back into the 32-bit lastWatered variable
+                memcpy(&lastWatered, buf, 4);
+                // set hasTimestamp to true
+                hasTimestamp = true;
+              }
+            }
+
+            // function to display the days since the plant was watered
+            void showDigit(uint32_t days){
+              // determine the number that should be displayed (capped at 9)
+              int d = (days > 9) ? 9 : days;
+              // set dp to true if it has been more than 9 days since the plant was watered
+              bool dp = days > 9;
+              // for each of the seven digit segments (a-g)
+              for (uint8_t i = 0; i < 7; i++) {
+                // write the display pattern (whether this segment is on or off)
+                digitalWrite(segmentPins[i], digitPatterns[d][i]);
+              }
+              // turn the decimal point on if over 9 days, otherwise off
+              digitalWrite(segmentPins[7], dp);
+            }
+
+            // function to show a dash on the display
+            void showDash() {
+              // for each of the seven digit segments (a-g)
+              for (uint8_t i = 0; i < 7; i++) {
+                // only turn on segment g (the middle bar), turn the rest off
+                digitalWrite(segmentPins[i], i == 6 ? HIGH : LOW);
+              }
+              // turn the decimal point off
+              digitalWrite(segmentPins[7], LOW);
+            }
+
+          </code>
+        </pre>
 
         <h3>Wiring</h3>
+
+        <h3>Technical Write-Up</h3>
   
       </section>
 
