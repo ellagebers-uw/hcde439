@@ -80,13 +80,21 @@
         <h3>Circuit Schematics</h3>
         <img src="SSCircuit.jpg" />
         <p>
-            Pictured above is the schematic of the the Soil Scout circut. I used the schematic to plan out how 
-            to build the circut and determine what resiters I needed to use for the display and LED. The capacitive
-            soil moisture sensor is connected to ground, 5V, and A0. The real time clock is connected to A5, A4, 5V,
-            and ground. The yellow LED is connected to D10 and ground, with a 150ohm resistor. The 1-digit 7-segment
-            display is connected (from top left to top right, then bottom left to bottom right) D8, D7, D2, D3, D6,
-            D5, ground, D4, and D9. Each digitial pin also needs at 150ohm resistor since each segment is an individual
-            LED. Using Kirchoff's and Ohm's laws, I determined all resisters for the project needed to be 150 ohms.
+          Pictured above is the schematic of the the Soil Scout circut. I used the schematic to plan out how 
+          to build the circut and determine what resiters I needed to use for the display and LED. The capacitive
+          soil moisture sensor is connected to GND to ground, VCC to 5V, and AOUT to A0. The real time clock is connected to SCL to A5, SDA to A4, VCC to 5V,
+          and GND to ground. The yellow LED is connected to D10 and ground, with a 150ohm resistor. The 1-digit 7-segment
+          display is connected (from top left to top right, then bottom left to bottom right) G to D8, F to D7, A to D2, B to D3, E to D6,
+          D to D5, COM to ground, C to D4, and DP to D9. Each connection to the digitial pin also needs at 150ohm resistor since each segment is an individual
+          LED. Using Kirchoff's and Ohm's laws, I determined all resisters for the project needed to be 150 ohms.
+        </p>
+
+        <h3>Wiring</h3>
+        <img src="SSWiring.jpg" />
+        <p>
+          Pictured above is the circuts I built based off of the schematic I drew. 
+          I used a resisters of 220 ohms for the LED and display, since that was the closest resistor I had
+          over the calculations of 150 ohms. 
         </p>
         
         <h3>State Diagram</h3>
@@ -361,9 +369,8 @@
           </code>
         </pre>
 
-        <h3>Wiring</h3>
-
         <h3>Technical Write-Up</h3>
+        <p></p>
   
       </section>
 
