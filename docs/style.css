@@ -15,9 +15,16 @@ p {
   margin-bottom: 1em;
 }
 
-p + p {
+h2 {
+  margin-top: 2em;
+}
+
+h3 {
+  margin-top: 1.5em;
+}
+
+ol {
   margin-top: 1em;
-  margin-bottom: 1em;
 }
 
 img,
