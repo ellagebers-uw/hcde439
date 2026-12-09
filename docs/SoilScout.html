@@ -55,6 +55,57 @@
           the plant itself begins to wilt.
         </p>
       </section>
+
+      <section id="technical">
+        <h2>Technical Implimentation</h2>
+        
+        <h3>Bill of Materials</h3>
+        <ul>
+          <li>Arduino Uno</li>
+          <li>Yellow LED</li>
+          <li>Capacitive Soil Moisture Sensor</li>
+          <li>Real Time Clock</li>
+          <li>1-Digit 7-Segment Display</li>
+          <li>GENNEL PCB<li>
+          <li>(x9) 220ohm Resistors</li>
+          <li>Various Solid Core Wires</li>
+          <li>9V AC/DC Adaptor</li>
+          <li>Solder</li>
+          <li>Cardboard</li>
+          <li>Electrical Tape</li>
+          <li>Fabric</li>
+          <li>Hot Glue</li>
+        </ul>
+
+        <h3>Circuit Schematics</h3>
+        <img src="SSCircuit.jpg" />
+        <p>
+            Pictured above is the schematic of the the Soil Scout circut. I used the schematic to plan out how 
+            to build the circut and determine what resiters I needed to use for the display and LED. The capacitive
+            soil moisture sensor is connected to ground, 5V, and A0. The real time clock is connected to A5, A4, 5V,
+            and ground. The yellow LED is connected to D10 and ground, with a 150ohm resistor. The 1-digit 7-segment
+            display is connected (from top left to top right, then bottom left to bottom right) D8, D7, D2, D3, D6,
+            D5, ground, D4, and D9. Each digitial pin also needs at 150ohm resistor since each segment is an individual
+            LED. Using Kirchoff's and Ohm's laws, I determined all resisters for the project needed to be 150 ohms.
+        </p>
+        
+        <h3>State Diagram</h3>
+        <img src="SSState.jpg" />
+        <p>
+          Pictured above is the state diagram I utilized to determine how my code should be written. Every
+          24 hrs from the last watering, the counter display needed to increase by 1. I also decided that since the 
+          display can only display up to "9", that the decimal point will turn on once it has been more than 9 days
+          since the last watering. Once the plant water levels are considered "dry" (which I determined when calibrating
+          the device in my code), the yellow LED turns on. Once the plant is watered the counter resets to 0, a new watering
+          time is saved to the RTC, and the yellow LED turns off.
+        </p>
+
+        <h3>Code</h3>
+
+        <h3>Wiring</h3>
+  
+      </section>
+
     </main>
   </body>
 </html>
