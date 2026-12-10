@@ -52,7 +52,9 @@
           I decided to display how many days it has been since the plant was
           watered to keep me accountable and help me pick up on my watering
           habits. The yellow LED lets me see that my plants need water before
-          the plant itself begins to wilt.
+          the plant itself begins to wilt. The RTC keeps track of how long it has 
+          been since the plant was watered, so even if the device is unplugged from power
+          the program will know what day to display when it is plugged in again.
         </p>
       </section>
 
@@ -388,12 +390,69 @@
 
       <section id="prototyping">
         <h2>Prototyping Process</h2>
+        <img src="SSCPrototyping.png" />
+        <h3>Ideating</h3>
         <p>
-          Soil Scout is a plant pot stick that helps a houseplant owner know
-          when to water their plants. It responds to moisture levels in the
-          soil by illuminating to indicate when a plant needs watering, and
-          displaying how many days it's been since the plant was last watered.
+          <i>Fig. 1</i> is the sketch of my project proposal. I wanted to create a device
+          that would help me remeber when to water my plants. As I was ideating I thought of differnet
+          ways to display information, such as through the LCD Module, the 4-digit 7-segment diplay, and
+          various LED lights. I decided to use the single-digit display because I wanted to create a more
+          compact plant pot stick that can take in soil moisture data, display days since watered, and 
+          tell the user when to water their plants. The single-digit display fit nicely above the capacitive
+          soil moisture sensor. I decided I did not need to display a lot of data, and I wanted to keep the design simple,
+          which ruled out the LCD display. I need to water my plants once a week, so I did not need to display 4-digits.
+          I decided to use an AC/DC 9V adaptor instead of a battery since the device needed to be running at all times.
+          The RTC keeps track of the time the plant was last watered using NVRAM, so if the device needs to be unplugged 
+          at any time the program will still know the amount of days since the plant was last watered.
         </p>
+
+        <h3>Breadboard Testing</h3>
+        <p>
+          <i>Fig. 2</i> is an image of me wiring my components to a breadboard to ensure they all work properly before
+          creating a more compact design with an enclosure. In this stage I tested each compenent. I ran into challenges
+          with the seven-segment display because I was looking at the wrong data sheet for the model I had. I wired 
+          the segments to the incorrect pins and numbers were not displaying properly. I ran test code to figure out 
+          which segments were wired incorrectly and fixed the ordering while looking at the correct data sheet. I learned
+          more about the display from a <a href="https://www.flux.ai/p/blog/7-segment-display-arduino">Flux blog post
+          written by Jharwin Barrozo</a>. The coding for displaying numbers also came from this webpage.
+        </p>
+
+        <h3>Calibrating</h3>
+        <p>
+          <i>Fig. 3</i> is an image of me reading soil moisture levels to set calibrate dry and wet thresholds for the code. 
+          I tested the soil of various houseplants with dry and wet soil to set the thresholds. Afterwards, I tested that
+          the code functioned properly and responded to dry and wet soil as according to my state diagram. This stage
+          took a lot of testing to get the correct thresholds. Addtionally, I ran into challenges coding the RTC since I had
+          never used the component before. I utilized Claude to debug my code and used RTClib.h library examples "ds1307" and 
+          "ds1307nvram" to learn how the RTC module worked.
+        </p>
+
+        <h3>Soldering</h3>
+        <p>
+          <i>Fig. 4</i> is an image of me soldering components to a GENNEL PCB to create the plant pot stick. 
+          I knew I needed to create a design that wouldn't need to utilize a breadboard so the plant pot stick
+          could be compact. I learned how to solder to create the prototype. I utilized GENNEL PCB so I could cut
+          it down to the correct size. Learning to solder was challenging, especially since I had so many components
+          and resistors to solder. I also soldered the wires that go to ground to one wire and the wires that go to
+          5V to one wire so it could easily be plugged into the arduino without a breadbaord.
+        </p>
+
+        <h3>Prototyping Pot Stick</h3>
+        <p>
+          <i>Fig. 5</i> is an image of me beginning to form the plant pot stick. I hot-glued cardboard to the back of
+          the GENNEL PCB to neatly place the wires and attach the PCB to the capacitive soil sensor. I also tested that the device
+          worked at every stage of prototyping to check for loose wires. 
+        </p>
+
+        <h3>Creating Enclosures</h3>
+        <p>
+          <i>Fig. 6</i> is an image of my final protptype. I created an encosure to hold the Adruino and RTC, with a cutout 
+          for the AC/DC 9V adaptor and USB. I also created a cardboard
+          enclosure for the plant pot stick. I used electrical and washi tape to improve the visual design. I wrapped the
+          wiring from the plant pot stick in fabric, and ensured the wires were long enough the reach the ground from my highest
+          plant pot. 
+        </p>
+
       </section>
 
     </main>
