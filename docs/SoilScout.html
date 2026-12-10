@@ -86,7 +86,7 @@
         <p>
           Pictured above is the schematic of the the Soil Scout circut. I used the schematic to plan out how 
           to build the circut and determine what resiters I needed to use for the display and LED. The capacitive
-          soil moisture sensor is connected to GND to ground, VCC to 5V, and AOUT to A0. The real time clock is connected to SCL to A5, SDA to A4, VCC to 5V,
+          soil moisture sensor is connected GND to ground, VCC to 5V, and AOUT to A0. The real time clock is connected SCL to A5, SDA to A4, VCC to 5V,
           and GND to ground. The yellow LED is connected to D10 and ground, with a 150ohm resistor. The 1-digit 7-segment
           display is connected (from top left to top right, then bottom left to bottom right) G to D8, F to D7, A to D2, B to D3, E to D6,
           D to D5, COM to ground, C to D4, and DP to D9. Each connection to the digitial pin also needs at 150ohm resistor since each segment is an individual
@@ -96,8 +96,8 @@
         <h3>Wiring</h3>
         <img src="SSWiring.jpg" />
         <p>
-          Pictured above is the circuts I built based off of the schematic I drew. 
-          I used a resisters of 220 ohms for the LED and display, since that was the closest resistor I had
+          Pictured above is the circut I built based off of the schematic I drew. 
+          I used 220 ohm resistors for the LED and display, since that was the closest resistor I had
           over the calculations of 150 ohms. 
         </p>
         
@@ -105,10 +105,10 @@
         <img src="SSState.png" />
         <p>
           Pictured above is the state diagram I utilized to determine how my code should be written. Every
-          24 hrs from the last watering, the counter display needed to increase by 1. I also decided that since the 
+          24 hrs from the last watering, the counter display increases by 1. I decided that since the 
           display can only display up to "9", that the decimal point will turn on once it has been more than 9 days
           since the last watering. Once the plant water levels are considered "dry" (which I determined when calibrating
-          the device in my code), the yellow LED turns on. Once the plant is watered the counter resets to 0, a new watering
+          the device in my code), the yellow LED turns on. Once the plant is watered, the counter resets to 0, a new watering
           time is saved to the RTC, and the yellow LED turns off.
         </p>
 
@@ -382,7 +382,7 @@
                                           Use the Serial Monitor to determine wet and dry thresholds by putting
                                           the capacitive soil moisture sensor in wet and dry soil. Change
                                           dryThreshold and wetThreshold variables as needed.</li>
-          <li><strong>Create Enclosure</strong> – My process to create an enclosure for Soil Scout is documented below
+          <li><strong>Enclosure Creation</strong> – My process to create an enclosure for Soil Scout is documented below
                                                in the "Prototyping Process" section. To create the same design, solder the pot stick
                                                parts together (Yellow LED and 1-Digit 7-Segment display components) using GENNEL PCB,
                                                and create cardboard enclosures for the plant pot stick and the Arduino Uno & RTC.</li>
@@ -396,12 +396,12 @@
         <h3>Ideating</h3>
         <p>
           <i>Fig. 1</i> is the sketch of my project proposal. I wanted to create a device
-          that would help me remeber when to water my plants. As I was ideating I thought of differnet
+          that would help me remember when to water my plants. As I was ideating, I thought of differnet
           ways to display information, such as through the LCD Module, the 4-digit 7-segment diplay, and
           various LED lights. I decided to use the single-digit display because I wanted to create a more
           compact plant pot stick that can take in soil moisture data, display days since watered, and 
           tell the user when to water their plants. The single-digit display fit nicely above the capacitive
-          soil moisture sensor. I decided I did not need to display a lot of data, and I wanted to keep the design simple,
+          soil moisture sensor. I decided I did not need to display a lot of data to keep my design simple,
           which ruled out the LCD display. I need to water my plants once a week, so I did not need to display 4-digits.
           I decided to use an AC/DC 9V adaptor instead of a battery since the device needed to be running at all times.
           The RTC keeps track of the time the plant was last watered using NVRAM, so if the device needs to be unplugged 
@@ -416,13 +416,13 @@
           the segments to the incorrect pins and numbers were not displaying properly. I ran test code to figure out 
           which segments were wired incorrectly and fixed the ordering while looking at the correct data sheet. I learned
           more about the display from a <a href="https://www.flux.ai/p/blog/7-segment-display-arduino">Flux blog post
-          written by Jharwin Barrozo</a>. The coding for displaying numbers also came from this webpage. I also tested that
-          the display increases by implimenting test code that increases the day count on the display every minute instead of every 24 hours.
+          written by Jharwin Barrozo</a>. The coding for displaying numbers also came from this webpage. I tested that
+          the display increases correctly by implimenting test code that increases the day count on the display every minute instead of every 24 hours.
         </p>
 
         <h3>Calibrating</h3>
         <p>
-          <i>Fig. 3</i> is an image of me reading soil moisture levels to set calibrate dry and wet thresholds for the code. 
+          <i>Fig. 3</i> is an image of me reading soil moisture levels to calibrate dry and wet thresholds for the code. 
           I tested the soil of various houseplants with dry and wet soil to set the thresholds. Afterwards, I tested that
           the code functioned properly and responded to dry and wet soil as according to my state diagram. This stage
           took a lot of testing to get the correct thresholds. Addtionally, I ran into challenges coding the RTC since I had
